@@ -10,7 +10,9 @@ public class Admin extends Staff {
 
     @Override
     public Role getRole() {
+
         return Role.ADMIN;
+
     }
 
 }

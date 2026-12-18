@@ -26,7 +26,9 @@ public class Customer extends User {
 
     @Override
     public Role getRole() {
+
         return Role.CUSTOMER;
+
     }
 
     public void addReservation(Reservation reservation) {
@@ -62,23 +64,33 @@ public class Customer extends User {
     }
 
     private static double roundMoney(double value) {
+
         return Math.round(value * 100.0) / 100.0;
+
     }
 
     public String getLicenseNumber() {
+
         return licenseNumber;
+
     }
 
     public double getOutstandingBalance() {
+
         return outstandingBalance;
+
     }
 
     public void setOutstandingBalance(double outstandingBalance) {
+
         this.outstandingBalance = outstandingBalance;
+
     }
 
     public List<Reservation> getReservations() {
+
         return Collections.unmodifiableList(reservations);
+
     }
 
 }

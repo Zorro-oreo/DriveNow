@@ -13,7 +13,9 @@ public class LoginController {
 
     @FXML
     private void onLogin() {
-        // TODO: call AuthService.login(...) and open the window for the user's role
+
         errorLabel.setText("Login is not connected yet.");
+
     }
+
 }
