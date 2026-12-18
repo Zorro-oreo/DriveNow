@@ -1,0 +1,22 @@
+/* DriveNow shared styles. Use these class names in every .fxml (styleClass="...") */
+
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica", sans-serif;
+    -fx-font-size: 13px;
+    -dn-primary: #014B43;
+}
+
+.page        { -fx-background-color: #F2F7F6; }
+.card        { -fx-background-color: white; -fx-background-radius: 10;
+               -fx-border-color: #D3DFDC; -fx-border-radius: 10; }
+.title       { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -dn-primary; }
+.subtitle    { -fx-font-size: 16px; -fx-font-weight: bold; }
+.muted       { -fx-text-fill: #4D615E; }
+.error-text  { -fx-text-fill: #B42318; }
+.success-text{ -fx-text-fill: #067647; }
+
+.btn-primary { -fx-background-color: -dn-primary; -fx-text-fill: white;
+               -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand; }
+.btn-primary:hover { -fx-background-color: #02695E; }
+.btn-danger  { -fx-background-color: #B42318; -fx-text-fill: white;
+               -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand; }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.drivenow.ui.LoginController" styleClass="page">
+    <VBox styleClass="card" spacing="12" maxWidth="360" maxHeight="-Infinity">
+        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+        <Label text="DriveNow" styleClass="title"/>
+        <Label text="Sign in to continue" styleClass="muted"/>
+        <TextField fx:id="emailField" promptText="Email"/>
+        <PasswordField fx:id="passwordField" promptText="Password"/>
+        <Label fx:id="errorLabel" styleClass="error-text"/>
+        <Button text="Log in" styleClass="btn-primary" defaultButton="true"
+                maxWidth="Infinity" onAction="#onLogin"/>
+    </VBox>
+</StackPane>
