@@ -16,8 +16,8 @@ public class Staff extends User {
     }
 
     @Override
-    public String getRole() {
-        return "STAFF";
+    public Role getRole() {
+        return Role.STAFF;
     }
 
     public String getEmployeeId() {

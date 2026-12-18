@@ -54,9 +54,10 @@ public abstract class User {
     }
 
     /**
-     * Role name used by the UI to open the customer, staff or admin window.
+     * Role used by the UI to open the customer, staff or admin window and by
+     * the database to fill the users.role column.
      */
-    public abstract String getRole();
+    public abstract Role getRole();
 
     public int getId() {
         return id;
