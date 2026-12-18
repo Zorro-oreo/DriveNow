@@ -6,8 +6,9 @@ module com.drivenow {
 
     // FXMLLoader needs reflective access to the controllers
     opens com.drivenow.ui to javafx.fxml;
-    // Uncomment once the first model class exists (TableView reads model getters by reflection):
-    // opens com.drivenow.model to javafx.base;
+    // TableView reads model getters by reflection:
+    opens com.drivenow.model to javafx.base;
+    opens com.drivenow.model.pricing to javafx.base;
 
     exports com.drivenow;
 }
