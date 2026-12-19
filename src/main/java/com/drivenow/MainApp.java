@@ -12,7 +12,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
+import com.drivenow.data.SeedData;
 import java.io.IOException;
 
 public class MainApp extends Application {
@@ -23,8 +23,14 @@ public class MainApp extends Application {
         DataStore store = DataStore.getInstance();
         Database database = new Database();
         database.connect();
-        database.loadAll(store);
-        store.setDatabase(database);
+        if (database.isEmpty()) {          // first run: fill and save the demo data
+            store.setDatabase(database);
+            SeedData.load(store);
+            store.save();
+        } else {                           // later runs: read what's saved
+            database.loadAll(store);
+            store.setDatabase(database);
+        }
         var sms = new SimulatedSmsService();
         var reservations = new ReservationService(store, new PricingService(store), new SandboxPaymentGateway(), sms);
         scheduler = new MaintenanceScheduler(store, reservations, sms, Platform::runLater);
