@@ -156,7 +156,17 @@ public class Database {
             saveMaintenance(store);
             saveNotifications(store);
             savePricingRules(store);
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO audit_log (time, user_name, action) VALUES (?, ?, ?)")) {
+                for (AuditEntry entry : AuditLog.getInstance().pending()) {
+                    ps.setString(1, entry.time().toString());
+                    ps.setString(2, entry.userName());
+                    ps.setString(3, entry.action());
+                    ps.executeUpdate();
+                }
+            }
             connection.commit();                      // all or nothing
+            AuditLog.getInstance().markSaved();
         } catch (SQLException e) {
             try { connection.rollback(); } catch (SQLException ignored) { }
             throw new IllegalStateException("Saving failed: " + e.getMessage(), e);
@@ -352,7 +362,13 @@ public class Database {
     public void loadAll(DataStore store) {
         try (Statement st = connection.createStatement()) {
 
-            ResultSet rs = st.executeQuery("SELECT * FROM branches");
+            ResultSet rs = st.executeQuery("SELECT * FROM audit_log ORDER BY id");
+            while (rs.next()) {
+                AuditLog.getInstance().load(new AuditEntry(dateTime(rs.getString("time")),
+                        rs.getString("user_name"), rs.getString("action")));
+            }
+
+            rs = st.executeQuery("SELECT * FROM branches");
             while (rs.next()) {
                 store.addBranch(new Branch(rs.getInt("id"), rs.getString("name"),
                         rs.getString("city"), rs.getString("address")));
