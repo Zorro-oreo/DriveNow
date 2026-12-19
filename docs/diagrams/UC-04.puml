@@ -1,0 +1,55 @@
+@startuml
+title UC-04 · Make reservation
+hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+actor Customer
+participant CustomerController as UI
+participant ReservationService as Bookings
+participant Car
+participant Reservation as R
+participant PricingService as Pricing
+participant PaymentGateway as Pay
+participant DataStore as Store
+participant AuditLog
+
+note over Customer, UI : Customer has searched and selected a car (UC-03)
+Customer -> UI : Show price
+UI -> Bookings : quote(car, pickup, return, from, to)
+Bookings -> Pricing : calculatePrice(temporary)
+Pricing -> Store : getPricingRules()
+Pricing --> UI : PriceBreakdown (base, rules, one-way fee)
+
+loop Up to 3 payment attempts
+  Customer -> UI : Confirm and pay (card number)
+  UI -> UI : Validator.isValidCard(card)
+  UI -> Bookings : makeReservation(customer, car, pickup, return, from, to, card)
+  Bookings -> Car : isAvailable(from, to)
+  break Car booked meanwhile (3a)
+    Bookings --> UI : UnavailableException
+  end
+  create R
+  Bookings -> R : new Reservation(number, customer, car, ...)
+  Bookings -> Pricing : calculatePrice(r)
+  Pricing -> R : setOneWayFee(), setTotalPrice()
+  Bookings -> Pay : charge(total, card)
+  alt Declined (8a)
+    Pay --> Bookings : payment (not successful)
+    Bookings --> UI : PaymentDeclinedException
+    note over UI : No reservation is stored (NFR-06)
+  else Approved
+    Pay --> Bookings : payment
+    Bookings -> R : confirm()
+    Bookings -> R : addPayment(payment)
+    Bookings -> Store : addReservation(r)
+    Bookings -> Car : addReservation(r)
+    Bookings -> Store : addPayment(payment)
+    Bookings -> AuditLog : log(customer, "Created reservation")
+    Bookings -> Store : save()
+    Bookings --> UI : reservation
+    UI --> Customer : "RES-1002 is confirmed"
+  end
+end
+@enduml

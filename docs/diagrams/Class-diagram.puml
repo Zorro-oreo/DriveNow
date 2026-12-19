@@ -1,0 +1,294 @@
+@startuml
+title DriveNow · refined class diagram (Phase 2)
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide circle
+skinparam packageStyle rectangle
+hide empty members
+left to right direction
+
+package model {
+  abstract class User {
+    - id : int
+    - name : String
+    - phone : String
+    - email : String
+    - passwordHash : String
+    - salt : String
+    + checkPassword(raw : String) : boolean
+    + updateProfile(name, phone, email)
+    + {abstract} getRole() : Role
+  }
+  class Customer {
+    - licenseNumber : String
+    - outstandingBalance : double
+    + addReservation(r : Reservation)
+    + addToBalance(amount : double)
+  }
+  class Staff {
+    - employeeId : String
+    + getBranch() : Branch
+  }
+  class Admin
+  class Branch {
+    - id : int
+    - name : String
+    - city : String
+    - address : String
+    + getAvailableCars(from, to) : List<Car>
+    + addCar(car : Car)
+    + removeCar(car : Car)
+  }
+  class CarCategory {
+    - id : int
+    - name : String
+    - baseDailyRate : double
+    - intervalKm : int
+    - intervalDays : int
+    - rank : int
+  }
+  class Car {
+    - plate : String
+    - model : String
+    - year : int
+    - km : int
+    - status : CarStatus
+    - lastServiceDate : LocalDate
+    - kmAtLastService : int
+    + isAvailable(from, to) : boolean
+    + isDueForService() : boolean
+    + updateKilometers(km : int)
+    + transferTo(target : Branch)
+  }
+  class Reservation {
+    - number : String
+    - pickupDate : LocalDate
+    - returnDate : LocalDate
+    - actualReturnTime : LocalDateTime
+    - pickupKm : int
+    - returnKm : int
+    - totalPrice : double
+    - oneWayFee : double
+    - lateFee : double
+    - status : ReservationStatus
+    + confirm()
+    + cancel()
+    + markAwaitingDecision()
+    + markPickedUp(km : int)
+    + complete(km : int, time : LocalDateTime)
+    + moveDates(from, to)
+    + isOneWay() : boolean
+    + isLate() : boolean
+    + overlaps(from, to) : boolean
+  }
+  class Payment {
+    - transactionId : String
+    - reservationNumber : String
+    - amount : double
+    - date : LocalDateTime
+    - type : PaymentType
+    - successful : boolean
+  }
+  class MaintenanceRecord {
+    - id : int
+    - serviceDate : LocalDate
+    - kmAtService : int
+    - notes : String
+  }
+  class Notification {
+    - id : int
+    - message : String
+    - sentAt : LocalDateTime
+    - delivered : boolean
+    + markDelivered()
+  }
+  enum Role <<enumeration>> {
+    CUSTOMER
+    STAFF
+    ADMIN
+  }
+  enum CarStatus <<enumeration>> {
+    AVAILABLE
+    RENTED
+    DUE_FOR_SERVICE
+    IN_SERVICE
+  }
+  enum ReservationStatus <<enumeration>> {
+    CONFIRMED
+    AWAITING_DECISION
+    PICKED_UP
+    COMPLETED
+    CANCELLED
+  }
+  enum PaymentType <<enumeration>> {
+    CHARGE
+    REFUND
+  }
+}
+
+package model.pricing {
+  abstract class PricingRule {
+    - id : int
+    - multiplier : double
+    + {abstract} appliesTo(r : Reservation) : boolean
+    + {abstract} describe() : String
+  }
+  class BranchRule
+  class SeasonRule {
+    - startDate : LocalDate
+    - endDate : LocalDate
+  }
+  class DurationRule {
+    - minDays : int
+  }
+  class PriceBreakdown {
+    + addLine(label, amount)
+    + getTotal() : double
+  }
+}
+
+package service {
+  class AuthService {
+    - currentUser : User
+    + register(name, phone, email, password, license) : Customer
+    + login(email, password) : User
+    + logout()
+  }
+  class ReservationService {
+    + searchCars(branch, category, from, to) : List<Car>
+    + quote(car, pickup, return, from, to) : PriceBreakdown
+    + makeReservation(customer, car, pickup, return, from, to, card) : Reservation
+    + cancel(r : Reservation)
+    + modify(r, from, to, returnBranch, card) : Reservation
+    + respondToConflict(r : Reservation, option : int)
+  }
+  class PricingService {
+    + calculatePrice(r : Reservation) : PriceBreakdown
+    + calculateLateFee(r : Reservation) : double
+  }
+  class RentalService {
+    + recordPickup(staff, r, km, licenseVerified)
+    + refuseReplacement(staff, r)
+    + recordReturn(staff, r, km, time, branch, card)
+    + startService(staff, car)
+    + recordService(staff, car, notes)
+  }
+  class MaintenanceScheduler {
+    + checkServiceStatus()
+    + autoAssignReplacements()
+    + start()
+    + close()
+  }
+  class AdminService {
+    + addBranch() / updateBranch() / removeBranch()
+    + addCar() / updateCar() / removeCar()
+    + addStaff() / updateStaff() / removeStaff()
+    + updateCategory(category, rate, km, days)
+    + addBranchRule() / addSeasonRule() / addDurationRule()
+    + removeRule(rule)
+  }
+}
+
+package gateway {
+  interface PaymentGateway <<interface>> {
+    + charge(amount, card) : Payment
+    + refund(payment) : Payment
+  }
+  class SandboxPaymentGateway
+  interface SmsService <<interface>> {
+    + send(r : Reservation, message : String)
+    + getOutbox() : List<Notification>
+    + retryPending()
+  }
+  class SimulatedSmsService
+}
+
+package data {
+  class DataStore {
+    + {static} getInstance() : DataStore
+    + save()
+    + findUserByEmail(email) : User
+    + findCar(plate) : Car
+  }
+  class Database {
+    - connection : Connection
+    + connect()
+    + saveAll(store : DataStore)
+    + loadAll(store : DataStore)
+    + isEmpty() : boolean
+  }
+  class SeedData {
+    + {static} load(store : DataStore)
+  }
+  class AuditLog {
+    + log(user, action)
+    + getEntries() : List<AuditEntry>
+  }
+  class AuditEntry {
+    time : LocalDateTime
+    userName : String
+    action : String
+  }
+}
+
+package util {
+  class PasswordHasher {
+    + {static} newSalt() : String
+    + {static} hash(password, salt) : String
+  }
+  class Validator {
+    + {static} isValidPhone(phone) : boolean
+    + {static} isValidCard(card) : boolean
+  }
+}
+
+' ---------- inheritance and realisation ----------
+User <|-- Customer
+User <|-- Staff
+Staff <|-- Admin
+PricingRule <|-- BranchRule
+PricingRule <|-- SeasonRule
+PricingRule <|-- DurationRule
+PaymentGateway <|.. SandboxPaymentGateway
+SmsService <|.. SimulatedSmsService
+
+' ---------- associations ----------
+Branch "1" o-- "0..*" Car : holds >
+Car "0..*" --> "1" CarCategory : category
+Staff "0..*" --> "0..1" Branch : works at
+Customer "1" -- "0..*" Reservation : makes >
+Reservation "0..*" --> "1" Car
+Reservation "0..*" --> "1" Branch : pickupBranch
+Reservation "0..*" --> "1" Branch : returnBranch
+Reservation "1" *-- "0..*" Payment
+MaintenanceRecord "0..*" --> "1" Car
+Notification "0..*" --> "1" Customer
+Notification "0..*" --> "0..1" Reservation
+BranchRule "0..*" --> "1" Branch
+AuditLog "1" *-- "0..*" AuditEntry
+
+' ---------- service dependencies ----------
+ReservationService --> PricingService
+ReservationService --> PaymentGateway
+ReservationService --> SmsService
+RentalService --> ReservationService
+RentalService --> PricingService
+RentalService --> PaymentGateway
+RentalService --> MaintenanceScheduler
+MaintenanceScheduler --> ReservationService
+MaintenanceScheduler --> SmsService
+PricingService ..> PriceBreakdown : creates
+PricingService ..> PricingRule : uses
+AuthService ..> PasswordHasher
+AdminService ..> Validator
+ReservationService --> DataStore
+RentalService --> DataStore
+AuthService --> DataStore
+AdminService --> DataStore
+DataStore --> Database
+SeedData ..> DataStore
+@enduml
