@@ -1,29 +1,20 @@
 @startuml
 title Car · state diagram
 hide empty description
-skinparam state {
-  BackgroundColor #FFFFFF
-  BorderColor #014B43
-  ArrowColor #014B43
-  FontColor #1E2B29
-}
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
 
-[*] --> AVAILABLE : addCar() by admin\n/ counts as freshly serviced
+[*] --> AVAILABLE : addCar() by admin
 
 AVAILABLE --> AVAILABLE : updateCar()\n[different branch] / transferTo(branch)
 AVAILABLE --> RENTED : recordPickup()\n[license verified, at pickup branch, not due]
-AVAILABLE --> DUE_FOR_SERVICE : checkServiceStatus()\n[km or days over interval] / markDue(),\nfuture bookings get SMS options
+AVAILABLE --> DUE_FOR_SERVICE : checkServiceStatus()\n[km or days over interval] / markDue()
 AVAILABLE --> [*] : removeCar()\n[no reservation history]
 
 RENTED --> AVAILABLE : recordReturn()\n[not due] / transferTo() if one-way
 RENTED --> DUE_FOR_SERVICE : recordReturn()\n[now over interval] / markDue()
 
 DUE_FOR_SERVICE --> IN_SERVICE : startService()
-IN_SERVICE --> AVAILABLE : recordService()\n/ MaintenanceRecord, reset km and date
-
-note right of DUE_FOR_SERVICE
-  Blocked from new reservations:
-  isAvailable() returns false
-  while DUE_FOR_SERVICE or IN_SERVICE
-end note
+IN_SERVICE --> AVAILABLE : recordService()\n/ reset km and date
 @enduml

@@ -1,12 +1,9 @@
 @startuml
 title Reservation · state diagram
 hide empty description
-skinparam state {
-  BackgroundColor #FFFFFF
-  BorderColor #014B43
-  ArrowColor #014B43
-  FontColor #1E2B29
-}
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
 
 [*] --> CONFIRMED : makeReservation()\n[payment approved] / confirm()
 
@@ -24,10 +21,4 @@ PICKED_UP --> COMPLETED : recordReturn()\n[return km >= pickup km] / complete(km
 
 COMPLETED --> [*]
 CANCELLED --> [*]
-
-note right of PICKED_UP
-  On return, also:
-  late fee if after 18:00,
-  car transferred if one-way
-end note
 @enduml
