@@ -1,17 +1,20 @@
 @startuml
 title UC-11 · Record return
 hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
 autonumber
 actor Staff
-boundary StaffController as UI
-control RentalService as Rental
-entity Reservation as R
-control PricingService as Pricing
+participant StaffController as UI
+participant RentalService as Rental
+participant Reservation as R
+participant PricingService as Pricing
 participant PaymentGateway as Pay
-entity Car
-entity Branch
-entity Customer
-control MaintenanceScheduler as Checks
+participant Car
+participant Branch
+participant Customer
+participant MaintenanceScheduler as Checks
 participant AuditLog
 note over Staff, UI : Staff enters mileage, time and return branch
 UI -> Rental : recordReturn(staff, r, returnKm, returnTime, returnBranch, cardNumber)

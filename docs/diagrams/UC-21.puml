@@ -1,14 +1,17 @@
 @startuml
 title UC-21 · Check service status
 hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
 autonumber
 actor Scheduler
-control MaintenanceScheduler as Checks
-entity Car
-entity Reservation as R
+participant MaintenanceScheduler as Checks
+participant Car
+participant Reservation as R
 participant SmsService as Sms
 participant AuditLog as Audit
-control ReservationService as Bookings
+participant ReservationService as Bookings
 participant DataStore as Store
 Scheduler -> Checks : checkServiceStatus()
 Checks -> Sms : retryPending()
