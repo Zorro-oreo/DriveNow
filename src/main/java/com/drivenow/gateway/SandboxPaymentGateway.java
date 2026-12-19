@@ -4,10 +4,9 @@ import com.drivenow.model.Payment;
 import com.drivenow.model.PaymentType;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class SandboxPaymentGateway implements PaymentGateway {
-
-    private long transactionCounter = 1000L;
 
     @Override
     public Payment charge(double amount, String cardNumber) {
@@ -52,9 +51,9 @@ public class SandboxPaymentGateway implements PaymentGateway {
 
     }
 
-    private synchronized String nextTransactionId(String prefix) {
+    private String nextTransactionId(String prefix) {
 
-        return prefix + "-" + (++transactionCounter);
+        return prefix + "-" + UUID.randomUUID();
 
     }
 

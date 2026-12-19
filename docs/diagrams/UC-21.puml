@@ -1,0 +1,45 @@
+@startuml
+title UC-21 · Check service status
+hide footbox
+autonumber
+actor Scheduler
+control MaintenanceScheduler as Checks
+entity Car
+entity Reservation as R
+participant SmsService as Sms
+participant AuditLog as Audit
+control ReservationService as Bookings
+participant DataStore as Store
+Scheduler -> Checks : checkServiceStatus()
+Checks -> Sms : retryPending()
+Checks -> Store : getCars()
+loop Each available car
+  Checks -> Car : isDueForService()
+  opt Mileage or date interval reached
+    Checks -> Checks : markDue(car)
+    Checks -> Car : setStatus(DUE_FOR_SERVICE)
+    Checks -> Audit : log("Scheduler", action)
+    Checks -> Car : getReservations()
+    loop Each upcoming confirmed reservation
+      Checks -> R : markAwaitingDecision()
+      Checks -> Audit : log("Scheduler", action)
+      Checks -> Bookings : sendOptions(r)
+      Bookings -> Sms : send(r, message)
+    end
+  end
+end
+Checks -> Audit : log("Scheduler", summary)
+Checks -> Checks : autoAssignReplacements()
+loop Awaiting decision with pickup today or tomorrow
+  Checks -> Bookings : findReplacement(r)
+  alt Replacement available
+    Checks -> Bookings : assignReplacement(r, car, actor)
+    Bookings -> R : setCar(car)
+    Bookings -> R : confirm()
+    Bookings -> Sms : send(r, message)
+  else No car available
+    Checks -> Audit : log("Scheduler", action)
+  end
+end
+Checks -> Store : save()
+@enduml
