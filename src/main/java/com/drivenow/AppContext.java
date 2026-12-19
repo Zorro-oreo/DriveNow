@@ -20,6 +20,7 @@ public final class AppContext {
     private final MaintenanceScheduler scheduler;
     private final RentalService rentals;
     private final AuthService auth;
+    private final AdminService admin;
 
     private AppContext(DataStore store, Executor dispatcher) {
         this.store = store;
@@ -30,6 +31,7 @@ public final class AppContext {
         this.scheduler = new MaintenanceScheduler(store, reservations, sms, dispatcher);
         this.rentals = new RentalService(store, pricing, gateway, reservations, scheduler);
         this.auth = new AuthService(store);
+        this.admin = new AdminService(store);
     }
 
     public static AppContext init(DataStore store, Executor dispatcher) {
@@ -46,4 +48,5 @@ public final class AppContext {
     public MaintenanceScheduler getScheduler() { return scheduler; }
     public RentalService getRentals() { return rentals; }
     public AuthService getAuth() { return auth; }
+    public AdminService getAdmin() { return admin; }
 }

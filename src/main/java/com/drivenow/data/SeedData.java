@@ -38,7 +38,7 @@ public final class SeedData {
         // ----- cars: 3 per branch -----
         LocalDate serviced = LocalDate.now().minusDays(30);
         addCar(store, "ABC-1001", "Hyundai Accent", 2023, 12000, serviced, 11000, economy, cairo);
-        addCar(store, "ABC-1002", "Toyota Corolla", 2024, 18400, serviced, 9000,  sedan, cairo); // 9,400 km since service: nearly due (demo)
+        addCar(store, "ABC-1002", "Toyota Corolla", 2024, 19100, serviced, 9000,  sedan, cairo); // 10,100 km since service: due at the next check (demo)
         addCar(store, "ABC-1003", "Kia Sportage", 2023, 20000, serviced, 19000, suv, cairo);
         addCar(store, "ZAY-2001", "Nissan Sunny", 2022, 30000, serviced, 29500, economy, zayed);
         addCar(store, "ZAY-2002", "Toyota Corolla", 2023, 15000, serviced, 14000, sedan, zayed);
@@ -76,7 +76,7 @@ public final class SeedData {
         store.addPricingRule(new DurationRule(5, 0.90, 7));
         store.addPricingRule(new DurationRule(6, 0.75, 30));
 
-        // ----- one future booking on the nearly-due Corolla, for the maintenance demo -----
+        // ----- one future booking on the overdue Corolla: "Run service check now" flags it and texts Omar -----
         Car corolla = store.findCar("ABC-1002");
         LocalDate from = LocalDate.now().plusDays(5);
         Reservation booking = new Reservation("RES-1001", omar, corolla, cairo, cairo,

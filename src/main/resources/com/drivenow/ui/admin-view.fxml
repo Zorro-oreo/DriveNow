@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.drivenow.ui.AdminController" styleClass="page">
+
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+            <Label text="DriveNow" styleClass="title"/>
+            <Label fx:id="welcomeLabel" styleClass="user-chip"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Staff tools" onAction="#onStaffView"/>
+            <Button text="Log out" onAction="#onLogout"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- UC-18 -->
+            <Tab text="Cars" onSelectionChanged="#onTabChanged">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+                    <TableView fx:id="carTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="carPlateCol" text="Plate" prefWidth="100"/>
+                            <TableColumn fx:id="carModelCol" text="Model" prefWidth="180"/>
+                            <TableColumn fx:id="carYearCol" text="Year" prefWidth="70"/>
+                            <TableColumn fx:id="carCategoryCol" text="Category" prefWidth="110"/>
+                            <TableColumn fx:id="carBranchCol" text="Branch" prefWidth="210"/>
+                            <TableColumn fx:id="carKmCol" text="Km" prefWidth="90"/>
+                            <TableColumn fx:id="carStatusCol" text="Status" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TextField fx:id="carPlateField" promptText="Plate" prefWidth="110"/>
+                        <TextField fx:id="carModelField" promptText="Model" prefWidth="160"/>
+                        <TextField fx:id="carYearField" promptText="Year" prefWidth="70"/>
+                        <TextField fx:id="carKmField" promptText="Km" prefWidth="90"/>
+                        <ComboBox fx:id="carCategoryBox" promptText="Category" prefWidth="130"/>
+                        <ComboBox fx:id="carBranchBox" promptText="Branch" prefWidth="190"/>
+                        <Button text="Add" styleClass="btn-primary" onAction="#onAddCar"/>
+                        <Button text="Save" onAction="#onSaveCar"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Remove" styleClass="btn-danger" onAction="#onRemoveCar"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- UC-19 -->
+            <Tab text="Branches" onSelectionChanged="#onTabChanged">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+                    <TableView fx:id="branchTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="branchNameCol" text="Name" prefWidth="240"/>
+                            <TableColumn fx:id="branchCityCol" text="City" prefWidth="160"/>
+                            <TableColumn fx:id="branchAddressCol" text="Address" prefWidth="320"/>
+                            <TableColumn fx:id="branchCarsCol" text="Cars" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TextField fx:id="branchNameField" promptText="Branch name" prefWidth="200"/>
+                        <TextField fx:id="branchCityField" promptText="City" prefWidth="150"/>
+                        <TextField fx:id="branchAddressField" promptText="Address" prefWidth="260"/>
+                        <Button text="Add" styleClass="btn-primary" onAction="#onAddBranch"/>
+                        <Button text="Save" onAction="#onSaveBranch"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Remove" styleClass="btn-danger" onAction="#onRemoveBranch"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- UC-20 -->
+            <Tab text="Staff accounts" onSelectionChanged="#onTabChanged">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+                    <TableView fx:id="staffTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="staffNameCol" text="Name" prefWidth="170"/>
+                            <TableColumn fx:id="staffEmailCol" text="Email" prefWidth="210"/>
+                            <TableColumn fx:id="staffPhoneCol" text="Phone" prefWidth="130"/>
+                            <TableColumn fx:id="staffIdCol" text="Employee id" prefWidth="110"/>
+                            <TableColumn fx:id="staffBranchCol" text="Branch" prefWidth="200"/>
+                            <TableColumn fx:id="staffRoleCol" text="Role" prefWidth="90"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TextField fx:id="staffNameField" promptText="Full name" prefWidth="150"/>
+                        <TextField fx:id="staffPhoneField" promptText="Phone" prefWidth="120"/>
+                        <TextField fx:id="staffEmailField" promptText="Email" prefWidth="170"/>
+                        <PasswordField fx:id="staffPasswordField" promptText="Password (new only)" prefWidth="150"/>
+                        <TextField fx:id="staffIdField" promptText="Employee id" prefWidth="100"/>
+                        <ComboBox fx:id="staffBranchBox" promptText="Branch" prefWidth="170"/>
+                        <Button text="Add" styleClass="btn-primary" onAction="#onAddStaff"/>
+                        <Button text="Save" onAction="#onSaveStaff"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Remove" styleClass="btn-danger" onAction="#onRemoveStaff"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- UC-16, UC-17 -->
+            <Tab text="Pricing and service" onSelectionChanged="#onTabChanged">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+                    <Label text="Categories: base rate and service interval" styleClass="subtitle"/>
+                    <TableView fx:id="categoryTable" prefHeight="190">
+                        <columns>
+                            <TableColumn fx:id="catNameCol" text="Category" prefWidth="160"/>
+                            <TableColumn fx:id="catRateCol" text="Daily rate (EGP)" prefWidth="150"/>
+                            <TableColumn fx:id="catKmCol" text="Service every (km)" prefWidth="170"/>
+                            <TableColumn fx:id="catDaysCol" text="Service every (days)" prefWidth="170"/>
+                            <TableColumn fx:id="catRankCol" text="Rank" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TextField fx:id="catRateField" promptText="Daily rate" prefWidth="110"/>
+                        <TextField fx:id="catKmField" promptText="Km" prefWidth="100"/>
+                        <TextField fx:id="catDaysField" promptText="Days" prefWidth="90"/>
+                        <Button text="Save category" styleClass="btn-primary" onAction="#onSaveCategory"/>
+                    </HBox>
+
+                    <Label text="Pricing rules" styleClass="subtitle"/>
+                    <ListView fx:id="ruleList" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <ComboBox fx:id="ruleTypeBox" promptText="Rule type" prefWidth="130"/>
+                        <TextField fx:id="ruleMultiplierField" promptText="Multiplier, e.g. 1.15" prefWidth="150"/>
+                        <ComboBox fx:id="ruleBranchBox" promptText="Branch" prefWidth="170"/>
+                        <DatePicker fx:id="ruleFromPicker" promptText="From" prefWidth="130"/>
+                        <DatePicker fx:id="ruleToPicker" promptText="To" prefWidth="130"/>
+                        <TextField fx:id="ruleMinDaysField" promptText="Min days" prefWidth="90"/>
+                        <Button text="Add rule" styleClass="btn-primary" onAction="#onAddRule"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Remove rule" styleClass="btn-danger" onAction="#onRemoveRule"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <HBox>
+            <padding><Insets top="0" right="20" bottom="12" left="20"/></padding>
+            <Label fx:id="messageLabel"/>
+        </HBox>
+    </bottom>
+</BorderPane>

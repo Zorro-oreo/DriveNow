@@ -1,6 +1,7 @@
 package com.drivenow.model;
 
 import com.drivenow.util.PasswordHasher;
+import com.drivenow.util.Validator;
 
 public abstract class User {
 
@@ -44,6 +45,11 @@ public abstract class User {
         if (newPhone == null || newPhone.isBlank()) {
 
             throw new IllegalArgumentException("Phone cannot be blank.");
+
+        }
+        if (!Validator.isValidPhone(newPhone)) {
+
+            throw new IllegalArgumentException("Phone must be 11 digits starting with 01.");
 
         }
         if (newEmail == null || newEmail.isBlank()) {

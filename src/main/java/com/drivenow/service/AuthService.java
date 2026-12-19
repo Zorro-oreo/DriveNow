@@ -5,6 +5,7 @@ import com.drivenow.data.DataStore;
 import com.drivenow.model.Customer;
 import com.drivenow.model.User;
 import com.drivenow.util.PasswordHasher;
+import com.drivenow.util.Validator;
 
 public class AuthService {
 
@@ -18,6 +19,9 @@ public class AuthService {
     public Customer register(String name, String phone, String email, String password, String licenseNumber) {
         if (isBlank(name) || isBlank(phone) || isBlank(email) || isBlank(licenseNumber)) {
             throw new IllegalArgumentException("Please fill in every field.");
+        }
+        if (!Validator.isValidPhone(phone)) {
+            throw new IllegalArgumentException("Phone must be 11 digits starting with 01.");
         }
         if (!email.contains("@")) {
             throw new IllegalArgumentException("Please enter a valid email.");

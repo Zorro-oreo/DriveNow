@@ -2,6 +2,7 @@ package com.drivenow.gateway;
 
 import com.drivenow.model.Payment;
 import com.drivenow.model.PaymentType;
+import com.drivenow.util.Validator;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,8 +17,9 @@ public class SandboxPaymentGateway implements PaymentGateway {
             throw new IllegalArgumentException("Charge amount cannot be negative.");
 
         }
-        String trimmedCard = cardNumber == null ? "" : cardNumber.trim();
-        boolean approved = !trimmedCard.isEmpty() && !trimmedCard.endsWith("0000");
+        // sandbox rules: the card must be 13-19 digits; numbers ending in 0000 are declined
+        String digits = Validator.cardDigits(cardNumber);
+        boolean approved = Validator.isValidCard(digits) && !digits.endsWith("0000");
         return new Payment(nextTransactionId("TXN"), null, roundMoney(amount),
                 LocalDateTime.now(), PaymentType.CHARGE, approved);
 
