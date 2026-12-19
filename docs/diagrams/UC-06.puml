@@ -1,14 +1,17 @@
 @startuml
 title UC-06 · Respond to a maintenance conflict
 hide footbox
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
 autonumber
 actor Customer
-boundary SmsInboxController as UI
-control ReservationService as Bookings
-entity Car
+participant SmsInboxController as UI
+participant ReservationService as Bookings
+participant Car
 participant PaymentGateway as Pay
 participant SmsService as Sms
-entity Reservation as R
+participant Reservation as R
 participant DataStore as Store
 note over Customer, UI : Customer selects a reply
 UI -> Bookings : respondToConflict(r, option)
