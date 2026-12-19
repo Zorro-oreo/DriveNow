@@ -7,16 +7,20 @@ import com.drivenow.gateway.SmsService;
 import com.drivenow.model.Branch;
 import com.drivenow.model.Car;
 import com.drivenow.model.CarCategory;
+import com.drivenow.model.CarStatus;
 import com.drivenow.model.Customer;
 import com.drivenow.model.Payment;
 import com.drivenow.model.PaymentType;
 import com.drivenow.model.Reservation;
 import com.drivenow.model.ReservationStatus;
+import com.drivenow.model.Staff;
 import com.drivenow.model.User;
 import com.drivenow.model.pricing.PriceBreakdown;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class ReservationService {
@@ -160,7 +164,10 @@ public class ReservationService {
     }
 
     public void cancelWithRefund(Reservation reservation) {
+        cancelWithRefund(reservation, null);
+    }
 
+    void cancelWithRefund(Reservation reservation, Staff actor) {
         if (reservation == null) {
 
             throw new IllegalArgumentException("Reservation is required.");
@@ -174,11 +181,15 @@ public class ReservationService {
                     "Reservation cannot be cancelled from status " + status + ".");
 
         }
+        cancelAndAudit(reservation, actor == null ? reservation.getCustomer() : actor);
+        store.save();
+    }
+
+    private void cancelAndAudit(Reservation reservation, User actor) {
         refundRemaining(reservation);
         reservation.cancel();
-        audit(reservation.getCustomer(),
-                "Cancelled reservation " + reservation.getNumber());
-        store.save();
+        audit(actor, (actor instanceof Staff ? "Replacement refused; cancelled "
+                : "Cancelled reservation ") + reservation.getNumber());
 
     }
 
@@ -420,6 +431,81 @@ public class ReservationService {
 
         AuditLog.getInstance().log(user, action);
 
+    }
+
+    /** UC-06: process a reply without repricing a replacement or postponed booking. */
+    public void respondToConflict(Reservation r, int option) {
+        requireConflict(r);
+        switch (option) {
+            case 1 -> assignReplacement(r, findReplacement(r), r.getCustomer().getName());
+            case 2 -> {
+                moveAfterService(r);
+                r.confirm();
+                String message = r.getNumber() + " moved to " + r.getPickupDate() + " through " + r.getReturnDate();
+                audit(r.getCustomer(), message);
+                sms.send(r, message);
+            }
+            case 3 -> {
+                cancelAndAudit(r, r.getCustomer());
+                sms.send(r, r.getNumber() + " cancelled with a full refund.");
+            }
+            default -> sendOptions(r);
+        }
+        store.save();
+    }
+
+    void sendOptions(Reservation r) {
+        sms.send(r, r.getNumber() + ": car due for service. Reply 1 for a similar car or free upgrade, "
+                + "2 for a later date, or 3 to cancel with a full refund.");
+    }
+
+    private void requireConflict(Reservation r) {
+        if (r == null || r.getStatus() != ReservationStatus.AWAITING_DECISION) {
+            throw new IllegalStateException("This reservation is not awaiting a maintenance decision.");
+        }
+    }
+
+    Car findReplacement(Reservation r) {
+        return findReplacement(r, false);
+    }
+
+    Car findReplacement(Reservation r, boolean forPickup) {
+        requireConflict(r);
+        CarCategory wanted = r.getCar().getCategory();
+        Car upgrade = null;
+        for (Car car : r.getPickupBranch().getCars()) {
+            if (forPickup && car.getStatus() != CarStatus.AVAILABLE) continue;
+            if (car == r.getCar() || car.getCategory() == null || car.isDueForService()
+                    || !car.isAvailable(r.getPickupDate(), r.getReturnDate())) continue;
+            CarCategory category = car.getCategory();
+            if (category.getId() == wanted.getId()) return car;
+            if (category.getRank() > wanted.getRank() && (upgrade == null
+                    || category.getRank() < upgrade.getCategory().getRank())) upgrade = car;
+        }
+        if (upgrade == null) throw new UnavailableException("No replacement available. Choose a later date or refund.");
+        return upgrade;
+    }
+
+    void assignReplacement(Reservation r, Car car, String actor) {
+        boolean upgrade = car.getCategory().getRank() > r.getCar().getCategory().getRank();
+        r.setCar(car);
+        r.confirm();
+        String message = r.getNumber() + " confirmed with " + car.getPlate() + (upgrade ? " (free upgrade)" : "");
+        AuditLog.getInstance().log(actor, message);
+        sms.send(r, message);
+    }
+
+    private void moveAfterService(Reservation r) {
+        long length = ChronoUnit.DAYS.between(r.getPickupDate(), r.getReturnDate());
+        LocalDate start = LocalDate.now().plusDays(2);
+        // The car is blocked today. Check its calendar after service, including both endpoints.
+        for (Reservation other : r.getCar().getReservations().stream()
+                .sorted(Comparator.comparing(Reservation::getPickupDate)).toList()) {
+            if (other == r || other.getStatus() == ReservationStatus.CANCELLED
+                    || other.getStatus() == ReservationStatus.COMPLETED) continue;
+            if (other.overlaps(start, start.plusDays(length))) start = other.getReturnDate().plusDays(1);
+        }
+        r.moveDates(start, start.plusDays(length));
     }
 
 }

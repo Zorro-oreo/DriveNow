@@ -1,0 +1,47 @@
+@startuml
+title UC-11 · Record return
+hide footbox
+autonumber
+actor Staff
+boundary StaffController as UI
+control RentalService as Rental
+entity Reservation as R
+control PricingService as Pricing
+participant PaymentGateway as Pay
+entity Car
+entity Branch
+entity Customer
+control MaintenanceScheduler as Checks
+participant AuditLog
+note over Staff, UI : Staff enters mileage, time and return branch
+UI -> Rental : recordReturn(staff, r, returnKm, returnTime, returnBranch, cardNumber)
+break Mileage below pickup or current odometer
+  note over Rental : InvalidMileageException before mutation
+end
+Rental -> R : complete(returnKm, returnTime)
+Rental -> R : isLate()
+opt After 18:30
+  Rental -> Pricing : calculateLateFee(r)
+  Rental -> Pay : charge(fee, cardNumber)
+  alt Approved
+    Rental -> R : addPayment(payment)
+  else Declined
+    Rental -> Customer : addToBalance(fee)
+  end
+end
+Rental -> R : setReturnBranch(returnBranch)
+opt One-way return
+  Rental -> Car : transferTo(returnBranch)
+  Car -> Branch : removeCar(this)
+  Car -> Branch : addCar(this)
+end
+Rental -> Car : updateKilometers(returnKm)
+Rental -> Car : isDueForService()
+alt Due for service
+  Rental -> Checks : markDue(car)
+  Checks -> Car : setStatus(DUE_FOR_SERVICE)
+else Ready to rent
+  Rental -> Car : setStatus(AVAILABLE)
+end
+Rental -> AuditLog : log(staff, action)
+@enduml

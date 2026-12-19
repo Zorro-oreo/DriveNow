@@ -1,0 +1,60 @@
+@startuml
+title UC-06 · Respond to a maintenance conflict
+hide footbox
+autonumber
+actor Customer
+boundary SmsInboxController as UI
+control ReservationService as Bookings
+entity Car
+participant PaymentGateway as Pay
+participant SmsService as Sms
+entity Reservation as R
+participant DataStore as Store
+note over Customer, UI : Customer selects a reply
+UI -> Bookings : respondToConflict(r, option)
+Bookings -> Bookings : requireConflict(r)
+alt 1 · Replace
+  Bookings -> Bookings : findReplacement(r)
+  loop Pickup branch candidates
+    Bookings -> Car : isDueForService()
+    Bookings -> Car : isAvailable(from, to)
+  end
+  alt Same category available
+    Bookings -> Bookings : assignReplacement(r, similar, actor)
+  else Free upgrade available
+    Bookings -> Bookings : assignReplacement(r, upgrade, actor)
+  else No replacement
+    break Leave awaiting decision
+      note over Bookings : UnavailableException
+    end
+  end
+  Bookings -> R : setCar(car)
+  Bookings -> R : confirm()
+  Bookings -> Sms : send(r, message)
+else 2 · Postpone
+  Bookings -> Bookings : moveAfterService(r)
+  Bookings -> Car : getReservations()
+  loop Other active bookings in date order
+    Bookings -> R : overlaps(from, to)
+  end
+  Bookings -> R : moveDates(from, to)
+  Bookings -> R : confirm()
+  Bookings -> Sms : send(r, message)
+else 3 · Cancel
+  Bookings -> Bookings : cancelAndAudit(r, actor)
+  Bookings -> Bookings : refundRemaining(r)
+  loop Remaining charges
+    alt Full charge
+      Bookings -> Pay : refund(charge)
+    else Partial balance
+      Bookings -> Pay : refund(number, amount)
+    end
+  end
+  Bookings -> R : cancel()
+  Bookings -> Sms : send(r, message)
+else Invalid reply
+  Bookings -> Bookings : sendOptions(r)
+  Bookings -> Sms : send(r, message)
+end
+Bookings -> Store : save()
+@enduml
