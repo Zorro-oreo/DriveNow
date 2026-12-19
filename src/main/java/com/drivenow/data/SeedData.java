@@ -9,14 +9,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public final class SeedData {
-
     public static final String DEMO_PASSWORD = "Demo1234";
 
     private SeedData() { }
 
     public static void load(DataStore store) {
-
-        // ----- branches -----
         Branch cairo   = new Branch(1, "New Cairo", "Cairo", "90th Street, Fifth Settlement");
         Branch zayed   = new Branch(2, "Sheikh Zayed", "Giza", "Arkan Plaza");
         Branch alex    = new Branch(3, "Alexandria", "Alexandria", "Corniche, Smouha");
@@ -26,7 +23,6 @@ public final class SeedData {
             store.addBranch(b);
         }
 
-        // ----- categories: id, name, daily rate, service km, service days, rank -----
         CarCategory economy = new CarCategory(1, "Economy", 900, 10000, 180, 1);
         CarCategory sedan   = new CarCategory(2, "Sedan", 1400, 10000, 180, 2);
         CarCategory suv     = new CarCategory(3, "SUV", 2200, 8000, 150, 3);
@@ -35,10 +31,9 @@ public final class SeedData {
             store.addCategory(c);
         }
 
-        // ----- cars: 3 per branch -----
         LocalDate serviced = LocalDate.now().minusDays(30);
         addCar(store, "ABC-1001", "Hyundai Accent", 2023, 12000, serviced, 11000, economy, cairo);
-        addCar(store, "ABC-1002", "Toyota Corolla", 2024, 19100, serviced, 9000,  sedan, cairo); // 10,100 km since service: due at the next check (demo)
+        addCar(store, "ABC-1002", "Toyota Corolla", 2024, 19100, serviced, 9000,  sedan, cairo);
         addCar(store, "ABC-1003", "Kia Sportage", 2023, 20000, serviced, 19000, suv, cairo);
         addCar(store, "ZAY-2001", "Nissan Sunny", 2022, 30000, serviced, 29500, economy, zayed);
         addCar(store, "ZAY-2002", "Toyota Corolla", 2023, 15000, serviced, 14000, sedan, zayed);
@@ -53,7 +48,6 @@ public final class SeedData {
         addCar(store, "HRG-5002", "Hyundai Tucson", 2024, 9000, serviced, 8500, suv, hurghada);
         addCar(store, "HRG-5003", "Renault Logan", 2022, 35000, serviced, 34500, economy, hurghada);
 
-        // ----- users (all use the demo password, each with its own salt) -----
         Customer sara = customer(1, "Sara Ahmed", "01011111111", "sara@drivenow.com", "DL-100200");
         Customer omar = customer(2, "Omar Khaled", "01022222222", "omar@drivenow.com", "DL-100300");
         Customer mona = customer(3, "Mona Hassan", "01033333333", "mona@drivenow.com", "DL-100400");
@@ -67,7 +61,6 @@ public final class SeedData {
             store.addUser(u);
         }
 
-        // ----- pricing rules -----
         store.addPricingRule(new BranchRule(1, 1.15, hurghada));
         store.addPricingRule(new BranchRule(2, 1.10, capital));
         int year = LocalDate.now().getYear();
@@ -76,7 +69,6 @@ public final class SeedData {
         store.addPricingRule(new DurationRule(5, 0.90, 7));
         store.addPricingRule(new DurationRule(6, 0.75, 30));
 
-        // ----- one future booking on the overdue Corolla: "Run service check now" flags it and texts Omar -----
         Car corolla = store.findCar("ABC-1002");
         LocalDate from = LocalDate.now().plusDays(5);
         Reservation booking = new Reservation("RES-1001", omar, corolla, cairo, cairo,

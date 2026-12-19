@@ -8,7 +8,6 @@ import com.drivenow.util.PasswordHasher;
 import com.drivenow.util.Validator;
 
 public class AuthService {
-
     private final DataStore store;
     private User currentUser;
 

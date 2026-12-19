@@ -1,34 +1,26 @@
-/* DriveNow shared styles. Use these class names in every .fxml (styleClass="...")
-   Palette: #014B43 primary · #099078 accent · #F4F7F6 background */
-
 .root {
     -dn-primary: #014B43;
     -dn-accent:  #099078;
-    -dn-bg:      #F4F7F6;   /* neutral off-white page background */
+    -dn-bg:      #F4F7F6;
     -dn-danger:  #B42318;
     -dn-ink:     #1E2B29;
     -dn-muted:   #5B6B68;
     -dn-border:  #DCE5E2;
-    -dn-mint:    #E3F2EF;   /* light tint of the accent, for selected rows */
+    -dn-mint:    #E3F2EF;
 
     -fx-font-family: "Segoe UI", "Helvetica", sans-serif;
     -fx-font-size: 13px;
     -fx-background-color: -dn-bg;
 
-    /* remove JavaFX's blue focus glow everywhere */
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
     -fx-accent: -dn-accent;
 }
 
-/* ---------- layout ---------- */
-
 .page    { -fx-background-color: -dn-bg; }
 .card    { -fx-background-color: white; -fx-background-radius: 16;
            -fx-border-color: -dn-border; -fx-border-radius: 16; -fx-effect: null; }
 .top-bar { -fx-background-color: -dn-primary; }
-
-/* ---------- text ---------- */
 
 .title        { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -dn-primary; }
 .subtitle     { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -dn-ink; }
@@ -40,7 +32,6 @@
 .top-bar .title { -fx-text-fill: white; }
 .top-bar .muted { -fx-text-fill: #CFE6E1; }
 
-/* "Hi, Omar · Customer" pill in the top bar */
 .user-chip {
     -fx-background-color: -dn-accent;
     -fx-background-radius: 20;
@@ -49,8 +40,6 @@
     -fx-font-weight: bold;
     -fx-font-size: 13px;
 }
-
-/* ---------- buttons: every button gets a hover state and a hand cursor ---------- */
 
 .button {
     -fx-background-color: white;
@@ -68,7 +57,6 @@
 .button:hover   { -fx-background-color: #EEF5F3; -fx-border-color: -dn-accent; }
 .button:pressed { -fx-background-color: -dn-bg; }
 
-/* main call-to-action */
 .btn-primary {
     -fx-background-color: -dn-primary;
     -fx-border-color: -dn-primary;
@@ -79,7 +67,6 @@
 .btn-primary:hover   { -fx-background-color: -dn-accent; -fx-border-color: -dn-accent; }
 .btn-primary:pressed { -fx-background-color: #013A34; -fx-border-color: #013A34; }
 
-/* destructive actions (cancel booking, remove car...): quiet outline, red only on hover */
 .btn-danger {
     -fx-background-color: white;
     -fx-border-color: #E6C3BE;
@@ -90,12 +77,9 @@
 .btn-danger:hover   { -fx-background-color: -dn-danger; -fx-border-color: -dn-danger; -fx-text-fill: white; }
 .btn-danger:pressed { -fx-background-color: #8F1B12; -fx-border-color: #8F1B12; -fx-text-fill: white; }
 
-/* buttons inside the dark top bar */
 .top-bar .button         { -fx-background-color: transparent; -fx-border-color: rgba(255,255,255,0.45); -fx-text-fill: white; }
 .top-bar .button:hover   { -fx-background-color: rgba(255,255,255,0.12); -fx-border-color: white; }
 .top-bar .button:pressed { -fx-background-color: rgba(255,255,255,0.2); }
-
-/* ---------- text inputs: flat, rounded, no inner shadow ---------- */
 
 .text-field, .password-field, .text-area {
     -fx-background-color: white;
@@ -125,8 +109,6 @@
 }
 .text-area .content { -fx-padding: 6 8; }
 
-/* ---------- combo boxes and date pickers ---------- */
-
 .combo-box, .date-picker {
     -fx-background-color: white;
     -fx-background-insets: 0;
@@ -143,14 +125,12 @@
 .combo-box .arrow-button, .date-picker .arrow-button { -fx-background-color: transparent; -fx-padding: 0 12 0 6; }
 .combo-box .arrow, .date-picker .arrow { -fx-background-color: -dn-primary; }
 
-/* the text box inside a date picker has no border of its own */
 .date-picker > .text-field {
     -fx-background-color: transparent;
     -fx-border-width: 0;
     -fx-padding: 8 4 8 12;
 }
 
-/* drop-down lists */
 .combo-box-popup .list-view {
     -fx-background-color: white;
     -fx-background-radius: 12;
@@ -163,7 +143,6 @@
 .combo-box-popup .list-cell:hover           { -fx-background-color: -dn-bg; -fx-cursor: hand; }
 .combo-box-popup .list-cell:filled:selected { -fx-background-color: -dn-mint; -fx-text-fill: -dn-primary; }
 
-/* calendar popup */
 .date-picker-popup {
     -fx-background-color: white;
     -fx-border-color: -dn-border;
@@ -180,8 +159,6 @@
 .date-picker-popup .selected            { -fx-background-color: -dn-primary; -fx-text-fill: white; }
 .date-picker-popup .today               { -fx-border-color: -dn-accent; -fx-border-radius: 6; }
 .date-picker-popup .previous-month, .date-picker-popup .next-month { -fx-text-fill: #B9C2C0; }
-
-/* ---------- tabs ---------- */
 
 .tab-pane > .tab-header-area > .tab-header-background {
     -fx-background-color: white;
@@ -202,8 +179,6 @@
 .tab:hover .tab-label           { -fx-text-fill: -dn-accent; }
 .tab:selected .tab-label        { -fx-text-fill: -dn-primary; }
 .tab .focus-indicator           { -fx-border-color: transparent; }
-
-/* ---------- tables ---------- */
 
 .table-view {
     -fx-background-color: white;
@@ -233,13 +208,10 @@
 .table-row-cell .table-cell        { -fx-text-fill: -dn-ink; -fx-padding: 0 8; -fx-border-color: transparent; }
 .table-row-cell:selected .table-cell { -fx-text-fill: -dn-primary; -fx-font-weight: bold; }
 
-/* lists (SMS inbox) */
 .list-view { -fx-background-color: white; -fx-background-radius: 14; -fx-border-color: -dn-border; -fx-border-radius: 14; -fx-background-insets: 0; }
 .list-cell { -fx-background-color: white; -fx-text-fill: -dn-ink; -fx-padding: 10 12; }
 .list-cell:filled:hover    { -fx-background-color: #EEF5F3; }
 .list-cell:filled:selected { -fx-background-color: -dn-mint; -fx-text-fill: -dn-primary; }
-
-/* ---------- thin scrollbars ---------- */
 
 .scroll-bar { -fx-background-color: transparent; }
 .scroll-bar .thumb { -fx-background-color: #C9D6D3; -fx-background-radius: 8; -fx-background-insets: 2; }

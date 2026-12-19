@@ -19,14 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StaffController {
-
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @FXML private Label welcomeLabel;
     @FXML private Button adminButton;
 
-    // reservations tab
     @FXML private TextField searchField;
     @FXML private TableView<Reservation> resTable;
     @FXML private TableColumn<Reservation, String> resNumberCol;
@@ -44,7 +42,6 @@ public class StaffController {
     @FXML private TextField lateCardField;
     @FXML private Label resMessageLabel;
 
-    // cars tab
     @FXML private CheckBox dueOnlyCheck;
     @FXML private TableView<Car> carTable;
     @FXML private TableColumn<Car, String> carPlateCol;
@@ -57,7 +54,6 @@ public class StaffController {
     @FXML private TextField serviceNotesField;
     @FXML private Label carMessageLabel;
 
-    // audit tab
     @FXML private TableView<AuditEntry> auditTable;
     @FXML private TableColumn<AuditEntry, String> auditTimeCol;
     @FXML private TableColumn<AuditEntry, String> auditUserCol;
@@ -74,10 +70,9 @@ public class StaffController {
         String role = me.getRole() == Role.ADMIN ? "Admin" : "Staff";
         String branch = me.getBranch() == null ? "" : " (" + me.getBranch().getName() + ")";
         welcomeLabel.setText("Hi, " + me.getName().split(" ")[0] + "  ·  " + role + branch);
-        adminButton.setVisible(me.getRole() == Role.ADMIN);   // admins can switch back to their tools
+        adminButton.setVisible(me.getRole() == Role.ADMIN);
         adminButton.setManaged(me.getRole() == Role.ADMIN);
 
-        // reservations
         resNumberCol.setCellValueFactory(c -> text(c.getValue().getNumber()));
         resCustomerCol.setCellValueFactory(c -> text(c.getValue().getCustomer().getName()));
         resCarCol.setCellValueFactory(c -> text(c.getValue().getCar().getModel() + " (" + c.getValue().getCar().getPlate() + ")"));
@@ -94,7 +89,6 @@ public class StaffController {
         returnDatePicker.setValue(LocalDate.now());
         returnTimeField.setText(LocalTime.now().format(TIME));
 
-        // when a booking is selected, suggest its expected return branch and the car's current km
         resTable.getSelectionModel().selectedItemProperty().addListener((obs, old, r) -> {
             if (r != null) {
                 pickupKmField.setText(String.valueOf(r.getCar().getKm()));
@@ -103,7 +97,6 @@ public class StaffController {
             }
         });
 
-        // cars
         carPlateCol.setCellValueFactory(c -> text(c.getValue().getPlate()));
         carModelCol.setCellValueFactory(c -> text(c.getValue().getModel()));
         carCategoryCol.setCellValueFactory(c -> text(c.getValue().getCategory().getName()));
@@ -112,7 +105,6 @@ public class StaffController {
         carSinceCol.setCellValueFactory(c -> text(sinceService(c.getValue())));
         carStatusCol.setCellValueFactory(c -> text(c.getValue().getStatus().name()));
 
-        // audit
         auditTimeCol.setCellValueFactory(c -> text(c.getValue().time().format(STAMP)));
         auditUserCol.setCellValueFactory(c -> text(c.getValue().userName()));
         auditActionCol.setCellValueFactory(c -> text(c.getValue().action()));
@@ -120,14 +112,11 @@ public class StaffController {
         onFilter();
     }
 
-    // ---------- reservations (UC-10, UC-11, UC-14) ----------
-
     @FXML
     private void onReservationsTab() {
         if (resTable != null) onFilter();
     }
 
-    /** UC-14, FR-15: records from all branches, filtered by number or customer name. */
     @FXML
     private void onFilter() {
         String q = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
@@ -142,7 +131,6 @@ public class StaffController {
         resTable.refresh();
     }
 
-    /** UC-10, FR-09 */
     @FXML
     private void onPickup() {
         Reservation r = selectedReservation();
@@ -157,7 +145,6 @@ public class StaffController {
         }
     }
 
-    /** UC-10, FR-26: the customer refuses the replacement car at the counter. */
     @FXML
     private void onRefuse() {
         Reservation r = selectedReservation();
@@ -171,7 +158,6 @@ public class StaffController {
         }
     }
 
-    /** UC-11, FR-10 to FR-14: late fee, one-way transfer, mileage, service check. */
     @FXML
     private void onReturn() {
         Reservation r = selectedReservation();
@@ -195,8 +181,6 @@ public class StaffController {
         }
     }
 
-    // ---------- cars and service (UC-15, UC-21, UC-23) ----------
-
     @FXML
     private void onCarsTab() {
         if (carTable == null) return;
@@ -209,7 +193,6 @@ public class StaffController {
         carTable.refresh();
     }
 
-    /** UC-23 includes UC-21: run the daily check on demand. */
     @FXML
     private void onRunCheck() {
         try {
@@ -235,7 +218,6 @@ public class StaffController {
         }
     }
 
-    /** UC-15, FR-23: resets the counters and makes the car available again. */
     @FXML
     private void onRecordService() {
         Car car = selectedCar();
@@ -250,17 +232,13 @@ public class StaffController {
         }
     }
 
-    // ---------- audit log (NFR-09) ----------
-
     @FXML
     private void onAuditTab() {
         if (auditTable == null) return;
         List<AuditEntry> entries = new ArrayList<>(AuditLog.getInstance().getEntries());
-        java.util.Collections.reverse(entries);           // newest first
+        java.util.Collections.reverse(entries);
         auditTable.getItems().setAll(entries);
     }
-
-    // ---------- top bar ----------
 
     @FXML
     private void onAdminView() {
@@ -277,8 +255,6 @@ public class StaffController {
         ctx.getAuth().logout();
         SceneManager.show("login-view.fxml");
     }
-
-    // ---------- helpers ----------
 
     private Reservation selectedReservation() {
         Reservation r = resTable.getSelectionModel().getSelectedItem();

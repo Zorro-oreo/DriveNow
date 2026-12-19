@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.function.Function;
 
 public class CustomerController {
-
     @FXML private Label welcomeLabel;
     @FXML private ComboBox<Branch> branchBox;
     @FXML private ComboBox<CarCategory> categoryBox;
@@ -56,7 +55,6 @@ public class CustomerController {
     private final ReservationService reservations = ctx.getReservations();
     private Customer me;
 
-    // what the last search used, so prices and the booking match the table
     private Branch searchedBranch;
     private LocalDate searchedFrom;
     private LocalDate searchedTo;
@@ -70,7 +68,7 @@ public class CustomerController {
         DataStore store = ctx.getStore();
         branchBox.getItems().setAll(store.getBranches());
         returnBranchBox.getItems().setAll(store.getBranches());
-        categoryBox.getItems().add(null);                 // null = all categories
+        categoryBox.getItems().add(null);
         categoryBox.getItems().addAll(store.getCategories());
         showNames(branchBox, Branch::getName, "");
         showNames(returnBranchBox, Branch::getName, "");
@@ -86,7 +84,6 @@ public class CustomerController {
         yearCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getYear())));
         priceCol.setCellValueFactory(c -> new SimpleStringProperty(priceFor(c.getValue())));
 
-        // ----- My reservations tab -----
         resNumberCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumber()));
         resCarCol.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getCar().getModel() + " (" + c.getValue().getCar().getPlate() + ")"));
@@ -101,7 +98,6 @@ public class CustomerController {
         modReturnBox.getItems().setAll(store.getBranches());
         showNames(modReturnBox, Branch::getName, "");
 
-        // fill the modify form with the selected booking's current values
         resTable.getSelectionModel().selectedItemProperty().addListener((obs, old, r) -> {
             if (r != null) {
                 modFromPicker.setValue(r.getPickupDate());
@@ -110,14 +106,12 @@ public class CustomerController {
             }
         });
 
-        // ----- Profile tab -----
         nameField.setText(me.getName());
         phoneField.setText(me.getPhone());
         emailField.setText(me.getEmail());
         licenseField.setText(me.getLicenseNumber());
     }
 
-    /** UC-03, FR-04/05: available cars at a branch for a date range. */
     @FXML
     private void onSearch() {
         try {
@@ -135,7 +129,6 @@ public class CustomerController {
         }
     }
 
-    /** FR-19: price breakdown before confirming. */
     @FXML
     private void onShowPrice() {
         Car car = selectedCar();
@@ -148,7 +141,6 @@ public class CustomerController {
         }
     }
 
-    /** UC-04: reserve and pay; up to 3 payment attempts. */
     @FXML
     private void onConfirm() {
         Car car = selectedCar();
@@ -180,7 +172,6 @@ public class CustomerController {
         }
     }
 
-    /** Reload the table whenever the tab is opened. */
     @FXML
     private void onReservationsTab() {
         if (resTable != null) {
@@ -189,7 +180,6 @@ public class CustomerController {
         }
     }
 
-    /** UC-05, FR-08: cancel before pickup; the payment is refunded (FR-28). */
     @FXML
     private void onCancelBooking() {
         Reservation r = resTable.getSelectionModel().getSelectedItem();
@@ -206,7 +196,6 @@ public class CustomerController {
         }
     }
 
-    /** UC-05, FR-08: change dates or return branch; the price difference is charged or refunded. */
     @FXML
     private void onModify() {
         Reservation r = resTable.getSelectionModel().getSelectedItem();
@@ -227,7 +216,6 @@ public class CustomerController {
         }
     }
 
-    /** UC-02, FR-03: update name, phone, email. */
     @FXML
     private void onSaveProfile() {
         try {
@@ -247,8 +235,6 @@ public class CustomerController {
         ctx.getAuth().logout();
         SceneManager.show("login-view.fxml");
     }
-
-    // ---------- helpers ----------
 
     private Car selectedCar() {
         Car car = carTable.getSelectionModel().getSelectedItem();

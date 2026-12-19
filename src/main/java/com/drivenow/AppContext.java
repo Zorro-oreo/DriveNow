@@ -9,7 +9,6 @@ import com.drivenow.service.*;
 import java.util.concurrent.Executor;
 
 public final class AppContext {
-
     private static AppContext instance;
 
     private final DataStore store;
