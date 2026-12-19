@@ -9,17 +9,16 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
-
     @Override
     public void start(Stage stage) {
         DataStore store = DataStore.getInstance();
         Database database = new Database();
         database.connect();
-        if (database.isEmpty()) {          // first run: fill and save the demo data
+        if (database.isEmpty()) {
             store.setDatabase(database);
             SeedData.load(store);
             store.save();
-        } else {                           // later runs: read what's saved
+        } else {
             database.loadAll(store);
             store.setDatabase(database);
         }

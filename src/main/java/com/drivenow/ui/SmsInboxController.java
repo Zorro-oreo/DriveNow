@@ -14,9 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** UC-06, UC-22: a stand-in for the customers' phones. */
 public class SmsInboxController {
-
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("dd MMM HH:mm");
 
     @FXML private ListView<Notification> messageList;
@@ -46,7 +44,7 @@ public class SmsInboxController {
     @FXML
     private void onRefresh() {
         List<Notification> texts = new ArrayList<>(ctx.getSms().getOutbox());
-        Collections.reverse(texts);                         // newest first
+        Collections.reverse(texts);
         messageList.getItems().setAll(texts);
     }
 
@@ -54,7 +52,6 @@ public class SmsInboxController {
     @FXML private void onReply2() { reply(2); }
     @FXML private void onReply3() { reply(3); }
 
-    /** UC-06: the customer's reply goes to ReservationService.respondToConflict. */
     private void reply(int option) {
         Notification n = messageList.getSelectionModel().getSelectedItem();
         Reservation r = n == null ? null : n.getReservation();

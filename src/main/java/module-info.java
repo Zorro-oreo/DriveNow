@@ -1,5 +1,4 @@
 module com.drivenow {
-
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
@@ -12,5 +11,4 @@ module com.drivenow {
     opens com.drivenow.model.pricing to javafx.base;
 
     exports com.drivenow;
-
 }

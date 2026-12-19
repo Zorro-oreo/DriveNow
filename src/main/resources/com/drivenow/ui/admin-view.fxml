@@ -21,7 +21,6 @@
     <center>
         <TabPane tabClosingPolicy="UNAVAILABLE">
 
-            <!-- UC-18 -->
             <Tab text="Cars" onSelectionChanged="#onTabChanged">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
@@ -52,7 +51,6 @@
                 </VBox>
             </Tab>
 
-            <!-- UC-19 -->
             <Tab text="Branches" onSelectionChanged="#onTabChanged">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
@@ -77,7 +75,6 @@
                 </VBox>
             </Tab>
 
-            <!-- UC-20 -->
             <Tab text="Staff accounts" onSelectionChanged="#onTabChanged">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
@@ -107,7 +104,6 @@
                 </VBox>
             </Tab>
 
-            <!-- UC-16, UC-17 -->
             <Tab text="Pricing and service" onSelectionChanged="#onTabChanged">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>

@@ -14,13 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Admin screen: UC-16 to UC-20. Every button calls one AdminService method. */
 public class AdminController {
-
     @FXML private Label welcomeLabel;
     @FXML private Label messageLabel;
 
-    // cars
     @FXML private TableView<Car> carTable;
     @FXML private TableColumn<Car, String> carPlateCol, carModelCol, carYearCol, carCategoryCol,
             carBranchCol, carKmCol, carStatusCol;
@@ -28,12 +25,10 @@ public class AdminController {
     @FXML private ComboBox<CarCategory> carCategoryBox;
     @FXML private ComboBox<Branch> carBranchBox;
 
-    // branches
     @FXML private TableView<Branch> branchTable;
     @FXML private TableColumn<Branch, String> branchNameCol, branchCityCol, branchAddressCol, branchCarsCol;
     @FXML private TextField branchNameField, branchCityField, branchAddressField;
 
-    // staff
     @FXML private TableView<Staff> staffTable;
     @FXML private TableColumn<Staff, String> staffNameCol, staffEmailCol, staffPhoneCol, staffIdCol,
             staffBranchCol, staffRoleCol;
@@ -41,7 +36,6 @@ public class AdminController {
     @FXML private PasswordField staffPasswordField;
     @FXML private ComboBox<Branch> staffBranchBox;
 
-    // pricing and service
     @FXML private TableView<CarCategory> categoryTable;
     @FXML private TableColumn<CarCategory, String> catNameCol, catRateCol, catKmCol, catDaysCol, catRankCol;
     @FXML private TextField catRateField, catKmField, catDaysField;
@@ -61,7 +55,6 @@ public class AdminController {
         me = (Admin) ctx.getAuth().getCurrentUser();
         welcomeLabel.setText("Hi, " + me.getName().split(" ")[0] + "  \u00b7  Admin");
 
-        // cars
         carPlateCol.setCellValueFactory(c -> text(c.getValue().getPlate()));
         carModelCol.setCellValueFactory(c -> text(c.getValue().getModel()));
         carYearCol.setCellValueFactory(c -> text(String.valueOf(c.getValue().getYear())));
@@ -81,7 +74,6 @@ public class AdminController {
             carBranchBox.setValue(c.getBranch());
         });
 
-        // branches
         branchNameCol.setCellValueFactory(c -> text(c.getValue().getName()));
         branchCityCol.setCellValueFactory(c -> text(c.getValue().getCity()));
         branchAddressCol.setCellValueFactory(c -> text(c.getValue().getAddress()));
@@ -93,7 +85,6 @@ public class AdminController {
             branchAddressField.setText(b.getAddress());
         });
 
-        // staff
         staffNameCol.setCellValueFactory(c -> text(c.getValue().getName()));
         staffEmailCol.setCellValueFactory(c -> text(c.getValue().getEmail()));
         staffPhoneCol.setCellValueFactory(c -> text(c.getValue().getPhone()));
@@ -111,7 +102,6 @@ public class AdminController {
             staffBranchBox.setValue(s.getBranch());
         });
 
-        // categories and rules
         catNameCol.setCellValueFactory(c -> text(c.getValue().getName()));
         catRateCol.setCellValueFactory(c -> text(String.format("%.0f", c.getValue().getBaseDailyRate())));
         catKmCol.setCellValueFactory(c -> text(String.valueOf(c.getValue().getIntervalKm())));
@@ -135,8 +125,6 @@ public class AdminController {
         refreshAll();
     }
 
-    // ---------- cars (UC-18) ----------
-
     @FXML
     private void onAddCar() {
         run(() -> admin.addCar(me, carPlateField.getText(), carModelField.getText(),
@@ -148,7 +136,7 @@ public class AdminController {
     private void onSaveCar() {
         Car car = carTable.getSelectionModel().getSelectedItem();
         if (car == null) { show("Select a car in the table first.", true); return; }
-        // plate is the car's id, and mileage only changes through pickups and returns
+
         if (!car.getPlate().equalsIgnoreCase(carPlateField.getText().trim())) {
             show("The plate can't be changed. Remove the car and add it again instead.", true);
             return;
@@ -168,8 +156,6 @@ public class AdminController {
             run(() -> admin.removeCar(me, car), "Car removed.");
         }
     }
-
-    // ---------- branches (UC-19) ----------
 
     @FXML
     private void onAddBranch() {
@@ -192,8 +178,6 @@ public class AdminController {
         }
     }
 
-    // ---------- staff (UC-20) ----------
-
     @FXML
     private void onAddStaff() {
         run(() -> admin.addStaff(me, staffNameField.getText(), staffPhoneField.getText(),
@@ -215,8 +199,6 @@ public class AdminController {
             run(() -> admin.removeStaff(me, s), "Staff account removed.");
         }
     }
-
-    // ---------- categories and pricing rules (UC-16, UC-17) ----------
 
     @FXML
     private void onSaveCategory() {
@@ -247,8 +229,6 @@ public class AdminController {
         }
     }
 
-    // ---------- top bar ----------
-
     @FXML
     private void onTabChanged() {
         if (carTable != null) refreshAll();
@@ -265,9 +245,6 @@ public class AdminController {
         SceneManager.show("login-view.fxml");
     }
 
-    // ---------- helpers ----------
-
-    /** Run one admin action, show its result, and reload every table. */
     private void run(Runnable action, String success) {
         try {
             action.run();

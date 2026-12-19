@@ -22,7 +22,6 @@
     <center>
         <TabPane tabClosingPolicy="UNAVAILABLE">
 
-            <!-- UC-10, UC-11, UC-14 -->
             <Tab text="Reservations" onSelectionChanged="#onReservationsTab">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
@@ -70,7 +69,6 @@
                 </VBox>
             </Tab>
 
-            <!-- UC-15, UC-21, UC-23 -->
             <Tab text="Cars and service" onSelectionChanged="#onCarsTab">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
@@ -102,7 +100,6 @@
                 </VBox>
             </Tab>
 
-            <!-- NFR-09 -->
             <Tab text="Audit log" onSelectionChanged="#onAuditTab">
                 <VBox spacing="12">
                     <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>

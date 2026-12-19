@@ -145,7 +145,7 @@ public class Database {
 
     public void saveAll(DataStore store) {
         try {
-            connection.setAutoCommit(false);          // start one transaction
+            connection.setAutoCommit(false);
             clearTables();
             saveBranches(store);
             saveCategories(store);
@@ -165,7 +165,7 @@ public class Database {
                     ps.executeUpdate();
                 }
             }
-            connection.commit();                      // all or nothing
+            connection.commit();
             AuditLog.getInstance().markSaved();
         } catch (SQLException e) {
             try { connection.rollback(); } catch (SQLException ignored) { }
@@ -244,12 +244,12 @@ public class Database {
                 ps.setString(5, u.getEmail());
                 ps.setString(6, u.getPasswordHash());
                 ps.setString(7, u.getSalt());
-                if (u instanceof Customer c) {                 // customer-only columns
+                if (u instanceof Customer c) {
                     ps.setString(8, c.getLicenseNumber());
                     ps.setDouble(9, c.getOutstandingBalance());
                     ps.setString(10, null);
                     ps.setObject(11, null);
-                } else if (u instanceof Staff s) {             // staff and admin columns
+                } else if (u instanceof Staff s) {
                     ps.setString(8, null);
                     ps.setDouble(9, 0);
                     ps.setString(10, s.getEmployeeId());
@@ -361,7 +361,6 @@ public class Database {
 
     public void loadAll(DataStore store) {
         try (Statement st = connection.createStatement()) {
-
             ResultSet rs = st.executeQuery("SELECT * FROM audit_log ORDER BY id");
             while (rs.next()) {
                 AuditLog.getInstance().load(new AuditEntry(dateTime(rs.getString("time")),
@@ -388,7 +387,7 @@ public class Database {
                         rs.getInt("km"), CarStatus.valueOf(rs.getString("status")),
                         date(rs.getString("last_service_date")), rs.getInt("km_at_last_service"),
                         store.findCategory(rs.getInt("category_id")), branch);
-                branch.addCar(car);                       // keep the branch's car list in sync
+                branch.addCar(car);
                 store.addCar(car);
             }
 
@@ -398,7 +397,7 @@ public class Database {
                 String name = rs.getString("name"), phone = rs.getString("phone"), email = rs.getString("email");
                 String hash = rs.getString("password_hash"), salt = rs.getString("salt");
                 Branch branch = store.findBranch(rs.getInt("branch_id"));
-                switch (Role.valueOf(rs.getString("role"))) {   // role column picks the subclass
+                switch (Role.valueOf(rs.getString("role"))) {
                     case CUSTOMER -> store.addUser(new Customer(id, name, phone, email, hash, salt,
                             rs.getString("license_number"), rs.getDouble("outstanding_balance")));
                     case STAFF -> store.addUser(new Staff(id, name, phone, email, hash, salt,
@@ -460,7 +459,6 @@ public class Database {
                     case "DURATION" -> store.addPricingRule(new DurationRule(id, m, rs.getInt("min_days")));
                 }
             }
-
         } catch (SQLException e) {
             throw new IllegalStateException("Loading failed: " + e.getMessage(), e);
         }
@@ -482,7 +480,7 @@ public class Database {
         return null;
     }
 
-    private static String text(Object value) {            // LocalDate / LocalDateTime -> "2026-12-20"
+    private static String text(Object value) {
         return value == null ? null : value.toString();
     }
 

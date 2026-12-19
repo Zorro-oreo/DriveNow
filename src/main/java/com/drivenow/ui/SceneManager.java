@@ -8,7 +8,6 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public final class SceneManager {
-
     private static Stage stage;
 
     private SceneManager() { }
@@ -17,7 +16,6 @@ public final class SceneManager {
         stage = mainStage;
     }
 
-    /** Replace what the main window shows, e.g. show("customer-view.fxml"). */
     public static void show(String fxml) {
         Parent root = load(fxml);
         if (stage.getScene() == null) {
@@ -25,11 +23,10 @@ public final class SceneManager {
             scene.getStylesheets().add(SceneManager.class.getResource("styles.css").toExternalForm());
             stage.setScene(scene);
         } else {
-            stage.getScene().setRoot(root);   // keeps the window size and the stylesheet
+            stage.getScene().setRoot(root);
         }
     }
 
-    /** Open a separate window, used for the SMS inbox. */
     public static void openWindow(String fxml, String title) {
         Scene scene = new Scene(load(fxml), 420, 600);
         scene.getStylesheets().add(SceneManager.class.getResource("styles.css").toExternalForm());

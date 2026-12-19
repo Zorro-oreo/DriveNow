@@ -8,7 +8,6 @@ import com.drivenow.AppContext;
 import com.drivenow.model.User;
 
 public class LoginController {
-
     @FXML private TextField emailField;
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
@@ -26,5 +25,4 @@ public class LoginController {
             errorLabel.setText(e.getMessage());
         }
     }
-
 }

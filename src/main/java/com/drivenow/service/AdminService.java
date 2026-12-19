@@ -12,17 +12,13 @@ import com.drivenow.util.Validator;
 
 import java.time.LocalDate;
 
-/** UC-16 to UC-20: everything the admin can change about the system's setup. */
 public class AdminService {
-
     private final DataStore store;
     private final AuditLog audit = AuditLog.getInstance();
 
     public AdminService(DataStore store) {
         this.store = store;
     }
-
-    // ---------- branches (UC-19, NFR-08) ----------
 
     public Branch addBranch(Admin admin, String name, String city, String address) {
         requireText(name, "Branch name");
@@ -72,8 +68,6 @@ public class AdminService {
         done(admin, "Removed branch " + branch.getName());
     }
 
-    // ---------- cars (UC-18) ----------
-
     public Car addCar(Admin admin, String plate, String model, int year, int km,
                       CarCategory category, Branch branch) {
         requireText(plate, "Plate");
@@ -89,7 +83,7 @@ public class AdminService {
         if (km < 0) {
             throw new IllegalArgumentException("Mileage cannot be negative.");
         }
-        // a new car starts as freshly serviced at its current mileage
+
         Car car = new Car(plate.trim().toUpperCase(), model.trim(), year, km, CarStatus.AVAILABLE,
                 LocalDate.now(), km, category, branch);
         branch.addCar(car);
@@ -98,7 +92,6 @@ public class AdminService {
         return car;
     }
 
-    /** Edit a car; a different branch moves it there (FR-14's transfer, done by the admin). */
     public void updateCar(Admin admin, Car car, String model, int year, CarCategory category, Branch branch) {
         require(car, "car");
         requireText(model, "Model");
@@ -131,8 +124,6 @@ public class AdminService {
         store.removeCar(car);
         done(admin, "Removed car " + car.getPlate());
     }
-
-    // ---------- staff accounts (UC-20) ----------
 
     public Staff addStaff(Admin admin, String name, String phone, String email, String password,
                           String employeeId, Branch branch) {
@@ -181,8 +172,6 @@ public class AdminService {
         done(admin, "Removed staff account " + staff.getEmail());
     }
 
-    // ---------- categories: base rate and service interval (UC-16, UC-17) ----------
-
     public void updateCategory(Admin admin, CarCategory category, double dailyRate, int intervalKm, int intervalDays) {
         require(category, "category");
         if (dailyRate <= 0) throw new IllegalArgumentException("Daily rate must be above 0.");
@@ -195,8 +184,6 @@ public class AdminService {
         done(admin, "Set " + category.getName() + " to " + dailyRate + " EGP/day, service every "
                 + intervalKm + " km or " + intervalDays + " days");
     }
-
-    // ---------- pricing rules (UC-16, FR-17) ----------
 
     public PricingRule addBranchRule(Admin admin, Branch branch, double multiplier) {
         require(branch, "branch");
@@ -221,8 +208,6 @@ public class AdminService {
         done(admin, "Removed " + rule.describe());
     }
 
-    // ---------- helpers ----------
-
     private PricingRule addRule(Admin admin, PricingRule rule) {
         store.addPricingRule(rule);
         done(admin, "Added " + rule.describe());
@@ -234,7 +219,6 @@ public class AdminService {
         return m;
     }
 
-    /** NFR-09: log every change, then persist it. */
     private void done(Admin admin, String action) {
         audit.log(admin, action);
         store.save();
