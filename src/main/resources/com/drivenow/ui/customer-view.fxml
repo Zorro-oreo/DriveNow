@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.drivenow.ui.CustomerController" styleClass="page">
+
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+            <Label text="DriveNow" styleClass="title"/>
+            <Label fx:id="welcomeLabel" styleClass="user-chip"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Log out" onAction="#onLogout" styleClass="btn-danger"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Search cars">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+                    <HBox spacing="10" alignment="BOTTOM_LEFT">
+                        <VBox spacing="4"><Label text="Pickup branch"/><ComboBox fx:id="branchBox" prefWidth="210"/></VBox>
+                        <VBox spacing="4"><Label text="Category"/><ComboBox fx:id="categoryBox" prefWidth="150"/></VBox>
+                        <VBox spacing="4"><Label text="From"/><DatePicker fx:id="fromPicker" prefWidth="140"/></VBox>
+                        <VBox spacing="4"><Label text="To"/><DatePicker fx:id="toPicker" prefWidth="140"/></VBox>
+                        <Button text="Search" styleClass="btn-primary" onAction="#onSearch"/>
+                    </HBox>
+
+                    <TableView fx:id="carTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="plateCol" text="Plate" prefWidth="110"/>
+                            <TableColumn fx:id="modelCol" text="Model" prefWidth="200"/>
+                            <TableColumn fx:id="categoryCol" text="Category" prefWidth="120"/>
+                            <TableColumn fx:id="yearCol" text="Year" prefWidth="80"/>
+                            <TableColumn fx:id="priceCol" text="Price (EGP)" prefWidth="140"/>
+                        </columns>
+                        <placeholder><Label text="Choose a branch and dates, then press Search."/></placeholder>
+                    </TableView>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Label text="Return to"/>
+                        <ComboBox fx:id="returnBranchBox" prefWidth="210"/>
+                        <Button text="Show price" onAction="#onShowPrice"/>
+                        <TextField fx:id="cardField" promptText="Card number" prefWidth="180"/>
+                        <Button text="Confirm and pay" styleClass="btn-primary" onAction="#onConfirm"/>
+                    </HBox>
+
+                    <TextArea fx:id="breakdownArea" editable="false" prefRowCount="5"/>
+                    <Label fx:id="messageLabel"/>
+                </VBox>
+            </Tab>
+
+            <Tab text="My reservations">
+                <Label text="Coming next"/>
+            </Tab>
+
+            <Tab text="Profile">
+                <Label text="Coming next"/>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>
