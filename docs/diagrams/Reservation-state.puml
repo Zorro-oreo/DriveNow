@@ -1,0 +1,33 @@
+@startuml
+title Reservation · state diagram
+hide empty description
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #014B43
+  ArrowColor #014B43
+  FontColor #1E2B29
+}
+
+[*] --> CONFIRMED : makeReservation()\n[payment approved] / confirm()
+
+CONFIRMED --> CONFIRMED : modify()\n[new dates or return branch]
+CONFIRMED --> AWAITING_DECISION : checkServiceStatus()\n[car due for service] / markAwaitingDecision(),\nsend SMS options
+CONFIRMED --> PICKED_UP : recordPickup()\n[license verified, km >= odometer] / markPickedUp(km)
+CONFIRMED --> CANCELLED : cancel()\n[before pickup] / refund payments
+
+AWAITING_DECISION --> CONFIRMED : respondToConflict(1)\n/ similar car or free upgrade
+AWAITING_DECISION --> CONFIRMED : respondToConflict(2)\n/ moveDates() after service
+AWAITING_DECISION --> CONFIRMED : autoAssignReplacements()\n[no reply, pickup within 24 h]
+AWAITING_DECISION --> CANCELLED : respondToConflict(3)\nor refuseReplacement() / full refund
+
+PICKED_UP --> COMPLETED : recordReturn()\n[return km >= pickup km] / complete(km, time)
+
+COMPLETED --> [*]
+CANCELLED --> [*]
+
+note right of PICKED_UP
+  On return, also:
+  late fee if after 18:00,
+  car transferred if one-way
+end note
+@enduml
