@@ -104,4 +104,25 @@ public class DataStore {
         }
         return max + 1;
     }
+
+    // ---------- remove (admin) ----------
+
+    public void removeBranch(Branch b) { branches.remove(b); }
+    public void removeCar(Car c) { cars.remove(c); }
+    public void removeUser(User u) { users.remove(u); }
+    public void removePricingRule(PricingRule r) { pricingRules.remove(r); }
+
+    // ---------- next free ids ----------
+
+    public int nextBranchId() {
+        int max = 0;
+        for (Branch b : branches) max = Math.max(max, b.getId());
+        return max + 1;
+    }
+
+    public int nextRuleId() {
+        int max = 0;
+        for (PricingRule r : pricingRules) max = Math.max(max, r.getId());
+        return max + 1;
+    }
 }

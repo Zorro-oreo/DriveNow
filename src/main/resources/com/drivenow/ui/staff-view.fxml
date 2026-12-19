@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.drivenow.ui.StaffController" styleClass="page">
+
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12">
+            <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+            <Label text="DriveNow" styleClass="title"/>
+            <Label fx:id="welcomeLabel" styleClass="user-chip"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="adminButton" text="Admin tools" onAction="#onAdminView" visible="false" managed="false"/>
+            <Button text="SMS inbox" onAction="#onOpenSms"/>
+            <Button text="Log out" onAction="#onLogout"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <!-- UC-10, UC-11, UC-14 -->
+            <Tab text="Reservations" onSelectionChanged="#onReservationsTab">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="searchField" promptText="Reservation number or customer name"
+                                   prefWidth="320" onAction="#onFilter"/>
+                        <Button text="Search" onAction="#onFilter"/>
+                        <Label text="Showing all branches" styleClass="muted"/>
+                    </HBox>
+
+                    <TableView fx:id="resTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="resNumberCol" text="Number" prefWidth="95"/>
+                            <TableColumn fx:id="resCustomerCol" text="Customer" prefWidth="140"/>
+                            <TableColumn fx:id="resCarCol" text="Car" prefWidth="200"/>
+                            <TableColumn fx:id="resRouteCol" text="Pickup → Return" prefWidth="240"/>
+                            <TableColumn fx:id="resDatesCol" text="Dates" prefWidth="190"/>
+                            <TableColumn fx:id="resStatusCol" text="Status" prefWidth="160"/>
+                        </columns>
+                        <placeholder><Label text="No reservations found."/></placeholder>
+                    </TableView>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Label text="Pickup" styleClass="subtitle"/>
+                        <TextField fx:id="pickupKmField" promptText="Odometer (km)" prefWidth="140"/>
+                        <CheckBox fx:id="licenseCheck" text="Driver's license verified"/>
+                        <Button text="Record pickup" styleClass="btn-primary" onAction="#onPickup"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Customer refuses replacement" styleClass="btn-danger" onAction="#onRefuse"/>
+                    </HBox>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Label text="Return" styleClass="subtitle"/>
+                        <TextField fx:id="returnKmField" promptText="Odometer (km)" prefWidth="130"/>
+                        <DatePicker fx:id="returnDatePicker" prefWidth="140"/>
+                        <TextField fx:id="returnTimeField" promptText="HH:mm" prefWidth="80"/>
+                        <ComboBox fx:id="returnBranchBox" prefWidth="200" promptText="Return branch"/>
+                        <TextField fx:id="lateCardField" promptText="Card (late fee)" prefWidth="160"/>
+                        <Button text="Record return" styleClass="btn-primary" onAction="#onReturn"/>
+                    </HBox>
+                    <Label fx:id="resMessageLabel"/>
+                </VBox>
+            </Tab>
+
+            <!-- UC-15, UC-21, UC-23 -->
+            <Tab text="Cars and service" onSelectionChanged="#onCarsTab">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button text="Run service check now" styleClass="btn-primary" onAction="#onRunCheck"/>
+                        <CheckBox fx:id="dueOnlyCheck" text="Show only cars needing service" onAction="#onCarsTab"/>
+                    </HBox>
+
+                    <TableView fx:id="carTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="carPlateCol" text="Plate" prefWidth="100"/>
+                            <TableColumn fx:id="carModelCol" text="Model" prefWidth="170"/>
+                            <TableColumn fx:id="carCategoryCol" text="Category" prefWidth="100"/>
+                            <TableColumn fx:id="carBranchCol" text="Branch" prefWidth="200"/>
+                            <TableColumn fx:id="carKmCol" text="Km" prefWidth="90"/>
+                            <TableColumn fx:id="carSinceCol" text="Since service" prefWidth="170"/>
+                            <TableColumn fx:id="carStatusCol" text="Status" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Button text="Start service" onAction="#onStartService"/>
+                        <TextField fx:id="serviceNotesField" promptText="Service notes" prefWidth="320"/>
+                        <Button text="Record service completed" styleClass="btn-primary" onAction="#onRecordService"/>
+                    </HBox>
+                    <Label fx:id="carMessageLabel"/>
+                </VBox>
+            </Tab>
+
+            <!-- NFR-09 -->
+            <Tab text="Audit log" onSelectionChanged="#onAuditTab">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+                    <TableView fx:id="auditTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="auditTimeCol" text="Time" prefWidth="170"/>
+                            <TableColumn fx:id="auditUserCol" text="User" prefWidth="160"/>
+                            <TableColumn fx:id="auditActionCol" text="Action" prefWidth="620"/>
+                        </columns>
+                        <placeholder><Label text="Nothing logged yet."/></placeholder>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

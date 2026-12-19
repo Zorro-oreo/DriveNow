@@ -56,12 +56,48 @@
                 </VBox>
             </Tab>
 
-            <Tab text="My reservations">
-                <Label text="Coming next"/>
+            <Tab text="My reservations" onSelectionChanged="#onReservationsTab">
+                <VBox spacing="12">
+                    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+                    <TableView fx:id="resTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="resNumberCol" text="Number" prefWidth="100"/>
+                            <TableColumn fx:id="resCarCol" text="Car" prefWidth="210"/>
+                            <TableColumn fx:id="resRouteCol" text="Pickup → Return" prefWidth="260"/>
+                            <TableColumn fx:id="resDatesCol" text="Dates" prefWidth="200"/>
+                            <TableColumn fx:id="resStatusCol" text="Status" prefWidth="150"/>
+                            <TableColumn fx:id="resTotalCol" text="Total (EGP)" prefWidth="110"/>
+                        </columns>
+                        <placeholder><Label text="You have no reservations yet."/></placeholder>
+                    </TableView>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Label text="New dates"/>
+                        <DatePicker fx:id="modFromPicker" prefWidth="140"/>
+                        <DatePicker fx:id="modToPicker" prefWidth="140"/>
+                        <ComboBox fx:id="modReturnBox" prefWidth="200" promptText="Return branch"/>
+                        <TextField fx:id="modCardField" promptText="Card (if price goes up)" prefWidth="170"/>
+                        <Button text="Modify" styleClass="btn-primary" onAction="#onModify"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Cancel booking" styleClass="btn-danger" onAction="#onCancelBooking"/>
+                    </HBox>
+                    <Label fx:id="resMessageLabel"/>
+                </VBox>
             </Tab>
 
             <Tab text="Profile">
-                <Label text="Coming next"/>
+                <VBox spacing="12" maxWidth="420">
+                    <padding><Insets top="24" right="20" bottom="16" left="20"/></padding>
+                    <Label text="Your details" styleClass="subtitle"/>
+                    <VBox spacing="4"><Label text="Full name"/><TextField fx:id="nameField"/></VBox>
+                    <VBox spacing="4"><Label text="Phone"/><TextField fx:id="phoneField"/></VBox>
+                    <VBox spacing="4"><Label text="Email"/><TextField fx:id="emailField"/></VBox>
+                    <VBox spacing="4"><Label text="Driver's license"/><TextField fx:id="licenseField" editable="false"/></VBox>
+                    <Button text="Save changes" styleClass="btn-primary" onAction="#onSaveProfile"/>
+                    <Label fx:id="profileMessageLabel"/>
+                </VBox>
             </Tab>
         </TabPane>
     </center>
